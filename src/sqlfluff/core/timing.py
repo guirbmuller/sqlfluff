@@ -9,18 +9,21 @@ class TimingSummary:
 
     def __init__(self, steps: Optional[list[str]] = None):
         self.steps = steps
+        self._auto_steps = steps is None
         self._timings: list[dict[str, float]] = []
 
     def add(self, timing_dict: dict[str, float]) -> None:
         """Add a timing dictionary to the summary."""
         self._timings.append(timing_dict)
-        if not self.steps:
-            self.steps = list(timing_dict.keys())
+        if self._auto_steps:
+            steps = self.steps or []
+            steps.extend(step for step in timing_dict if step not in steps)
+            self.steps = steps
 
     def summary(self) -> dict[str, dict[str, float]]:
         """Generate a summary for display."""
         vals: dict[str, list[float]] = defaultdict(list)
-        if not self.steps:  # pragma: no cover
+        if not self.steps:
             return {}
 
         for timing_dict in self._timings:
